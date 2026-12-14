@@ -20,7 +20,7 @@ def _detect_source(url: str) -> Literal["web", "rss", "bluesky"]:
     if path.endswith((".xml", ".rss", ".atom")):
         return "rss"
     segments = [seg for seg in path.split("/") if seg]
-    if any(seg in {"feed", "rss"} for seg in segments):
+    if any(seg in {"feed", "rss", "atom"} for seg in segments):
         return "rss"
     return "web"
 
@@ -43,7 +43,7 @@ def fetch(
             doc = fetch_rss(url, limit=limit, max_tokens=max_tokens)
         else:
             doc = fetch_web(url, max_tokens=max_tokens)
-    except (FetchPolicyError, ValueError, httpx.HTTPError) as exc:
+    except (FetchPolicyError, ValueError, httpx.HTTPError, httpx.InvalidURL) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1) from exc
 

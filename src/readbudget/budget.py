@@ -86,6 +86,12 @@ def trim_to_budget(text: str, max_tokens: int) -> tuple[str, int, bool]:
             kept.append(block)
             used += sep_tokens + block_tokens
         else:
+            # 大块塞不下但剩余空间充足时，二分截断该块填满预算，
+            # 避免预算大量闲置（如 RSS 单条正文远超预算时只输出标题）。
+            remaining = usable_budget - used - sep_tokens
+            if remaining > 50:
+                base = "\n\n".join([*kept, block]) if kept else block
+                kept = [_binary_search_prefix(base, total_tokens, max_tokens)]
             break
 
     body = "\n\n".join(kept)

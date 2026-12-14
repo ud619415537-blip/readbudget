@@ -71,6 +71,25 @@ def test_trim_to_budget_single_long_chinese_segment_hard_limit():
     assert "[truncated: kept" in out
 
 
+def test_trim_to_budget_fills_budget_past_oversized_block():
+    # RSS 场景：小标题块 + 单条远超预算的大正文块 + 后续条目。
+    # 大块应被二分截断填满剩余预算，而不是整块丢弃导致输出远低于预算。
+    text = "\n\n".join(
+        [
+            "# Demo Feed",
+            "## Post 1\nhttps://example.com/1",
+            " ".join(f"filler{i}" for i in range(600)),
+            "## Post 2\nhttps://example.com/2",
+        ]
+    )
+    out, out_tokens, truncated = trim_to_budget(text, max_tokens=300)
+    assert truncated is True
+    assert out_tokens <= 300  # 严格硬上限
+    assert out_tokens > 300 * 0.8  # 预算被填满，不再只输出标题
+    assert "filler0" in out
+    assert "[truncated: kept" in out
+
+
 @pytest.mark.parametrize("max_tokens", [0, 20, 49])
 def test_trim_to_budget_rejects_small_max_tokens(max_tokens):
     with pytest.raises(ValueError, match="max_tokens must be at least 50"):
@@ -400,6 +419,7 @@ def test_cli_auto_detect_source():
     assert _detect_source("https://example.com/feedback") == "web"
     assert _detect_source("https://example.com/blog/feed/") == "rss"
     assert _detect_source("https://example.com/blog/rss") == "rss"
+    assert _detect_source("https://example.com/atom/everything/") == "rss"
     assert _detect_source("https://example.com/article") == "web"
     assert _detect_source("https://bsky.app/profile/alice.bsky.social/post/3kabc") == "bluesky"
 
@@ -432,4 +452,18 @@ def test_cli_small_max_tokens_no_traceback():
     assert result.exit_code == 1
     output = _result_text(result)
     assert "max_tokens must be at least 50" in output
+    assert "Traceback" not in output
+
+
+def test_cli_invalid_url_no_traceback(monkeypatch):
+    # 畸形代理环境变量等场景下 httpx 抛 InvalidURL（非 HTTPError 子类），
+    # CLI 应同样收敛为单行 Error + 退出码 1。
+    def boom(url, max_tokens=2000):
+        raise httpx.InvalidURL("Invalid port: ':1]'")
+
+    monkeypatch.setattr(cli_module, "fetch_web", boom)
+    result = CliRunner().invoke(app, ["fetch", "https://example.com/x"])
+    assert result.exit_code == 1
+    output = _result_text(result)
+    assert "Error:" in output
     assert "Traceback" not in output

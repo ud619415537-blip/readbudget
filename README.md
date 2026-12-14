@@ -8,6 +8,12 @@ clean Markdown/JSON trimmed to a token budget, with stats on how much was saved.
 输入单个公开链接（网页文章 / RSS / Bluesky 帖子），输出裁剪到 token 预算内的
 干净 Markdown/JSON，并附节省统计。
 
+Real-world check (one measured example): a public Bluesky post by
+@alexbenzer.com (custom-domain handle, resolved via the official API) went
+from 43,283 raw tokens to 237 output tokens — 99.5% saved.
+实测一例：Bluesky 公开帖（作者 @alexbenzer.com，自定义域名 handle，
+经官方 API 解析）由 43,283 raw tokens 压到 237 output tokens，省 99.5%。
+
 ## Install / 安装
 
 Requires Python >= 3.11. With [uv](https://docs.astral.sh/uv/):
@@ -88,8 +94,13 @@ Or, if installed in a venv: `"command": "/path/to/.venv/bin/readbudget", "args":
   解析时拦截私网/回环/链路本地 IP（每跳重定向复检），并限制响应体积与
   内容类型。这能降低本地 CLI/MCP 工具的 SSRF 风险，但不保证抵御
   DNS rebinding（TOCTOU）攻击。
+- Note: in Fake-IP proxy environments (DNS answers in 198.18.0.0/15),
+  fetches will be refused by the SSRF guard above. That is expected safe
+  behavior, not a bug — use a network/proxy mode that returns real IPs.
+  提示：Fake-IP 代理环境（DNS 返回 198.18.0.0/15）下抓取会被上述 SSRF
+  防护拦截，属预期安全行为，不是 bug；请改用返回真实 IP 的网络/代理模式。
 - Identifies itself honestly via
-  `User-Agent: readbudget/0.1 (+https://github.com/ud619415537-blip/readbudget)`.
+  `User-Agent: readbudget/0.1.1 (+https://github.com/ud619415537-blip/readbudget)`.
 
 ## Development / 开发
 

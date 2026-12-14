@@ -1,6 +1,6 @@
 [project]
 name = "readbudget"
-version = "0.1.0"
+version = "0.1.1"
 description = "Polite, token-budgeted content extractor (CLI + MCP Server) for AI workflows."
 readme = "README.md"
 license = { text = "MIT" }

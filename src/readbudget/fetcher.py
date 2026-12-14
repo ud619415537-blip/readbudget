@@ -6,7 +6,7 @@ from urllib.robotparser import RobotFileParser
 
 import httpx
 
-USER_AGENT = "readbudget/0.1 (+https://github.com/ud619415537-blip/readbudget)"
+USER_AGENT = "readbudget/0.1.1 (+https://github.com/ud619415537-blip/readbudget)"
 
 MAX_REDIRECTS = 5
 DEFAULT_MAX_BYTES = 5 * 1024 * 1024
